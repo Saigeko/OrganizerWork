@@ -5,6 +5,8 @@
 
 **Автор:** Terminal11
 
+![OrganizerWork](docs/screenshot.jpg)
+
 ## Возможности
 
 - **Единая рабочая папка** — автоматическая раскладка по категориям (`Minecraft-Servers`, `Godot-Games`, `Unity-Games`, `Apps-Tools`, `Web-Backend`, `Ideas-Prototypes`) или в общем корне.
