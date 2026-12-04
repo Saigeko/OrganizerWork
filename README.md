@@ -29,3 +29,8 @@
 dotnet test tests\OrganizerWork.Tests\OrganizerWork.Tests.csproj
 dotnet publish src\OrganizerWork.App\OrganizerWork.App.csproj -c Release -p:Platform=x64 -r win-x64 --self-contained true -o App
 ```
+
+## Лицензия
+
+Код распространяется по лицензии **CC BY 4.0** ([Creative Commons Attribution 4.0 International](https://creativecommons.org/licenses/by/4.0/)).  
+Вы можете свободно использовать, изменять и распространять исходный код в любых проектах (включая коммерческие), при условии обязательного указания авторства (**Terminal11**) и ссылки на этот репозиторий.
