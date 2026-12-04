@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/OrganizerWork.App/OrganizerWork.App.csproj" />
+    <Project Path="src/OrganizerWork.Core/OrganizerWork.Core.csproj" />
+    <Project Path="src/OrganizerWork.Setup/OrganizerWork.Setup.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/OrganizerWork.Tests/OrganizerWork.Tests.csproj" />
+  </Folder>
+</Solution>

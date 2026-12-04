@@ -1,0 +1,531 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ContentDialog
+    x:Class="OrganizerWork.App.Dialogs.SettingsDialog"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:models="using:OrganizerWork.Core.Models"
+    Title="Настройки органайзера"
+    PrimaryButtonText="Сохранить"
+    CloseButtonText="Отмена"
+    DefaultButton="Primary">
+
+    <ContentDialog.Resources>
+        <x:Double x:Key="ContentDialogMaxWidth">740</x:Double>
+    </ContentDialog.Resources>
+
+    <Grid Width="620" MaxHeight="560">
+        <Pivot x:Name="SettingsPivot">
+            <!-- TAB 1: GENERAL -->
+            <PivotItem Header="Основные">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="0,8,16,8">
+                    <StackPanel Spacing="14">
+                        <StackPanel Spacing="6">
+                            <TextBlock Text="Единая корневая папка для всех проектов" FontWeight="SemiBold" />
+                            <Grid ColumnSpacing="8">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBox x:Name="WorkspacePathBox" Grid.Column="0" />
+                                <Button Grid.Column="1" Content="Выбрать..." Click="OnBrowseFolderClick" />
+                            </Grid>
+                        </StackPanel>
+
+                        <ToggleSwitch
+                            x:Name="UseCategorySubfoldersSwitch"
+                            Header="Раскладывать проекты по подпапкам категорий"
+                            OnContent="Да (по папкам категорий)"
+                            OffContent="Нет (все проекты в корне)" />
+
+                        <RadioButtons x:Name="DefaultDropModeRadio" Header="Действие при перетаскивании (Drag &amp; Drop)">
+                            <RadioButton Content="Копировать файлы в проект (оригиналы остаются на месте)" />
+                            <RadioButton Content="Перемещать файлы в проект" />
+                        </RadioButtons>
+
+                        <Border
+                            CornerRadius="10"
+                            Padding="12"
+                            BorderThickness="1"
+                            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                            Background="{ThemeResource SubtleFillColorSecondaryBrush}">
+                            <StackPanel Spacing="4">
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <FontIcon Glyph="&#xE8F1;" FontSize="15" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
+                                    <TextBlock Text="OrganizerWork" FontWeight="SemiBold" />
+                                    <Border CornerRadius="4" Padding="6,1" Background="{ThemeResource SubtleFillColorTertiaryBrush}">
+                                        <TextBlock Text="by Terminal11" FontSize="11.5" FontWeight="SemiBold" />
+                                    </Border>
+                                </StackPanel>
+                                <TextBlock
+                                    Text="Органайзер проектов разработчика · C# (.NET 8) + WinUI 3 · Liquid Glass UI"
+                                    FontSize="12"
+                                    TextWrapping="Wrap"
+                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+            </PivotItem>
+
+            <!-- TAB 2: APPEARANCE & LIQUID GLASS -->
+            <PivotItem Header="Внешний вид">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="0,8,16,8">
+                    <StackPanel Spacing="12">
+                        <!-- Presets -->
+                        <StackPanel Spacing="6">
+                            <TextBlock Text="Готовые пресеты Liquid Glass" FontWeight="SemiBold" />
+                            <ComboBox
+                                x:Name="PresetCombo"
+                                HorizontalAlignment="Stretch"
+                                PlaceholderText="Выбрать готовый стиль..."
+                                DisplayMemberPath="Name"
+                                SelectionChanged="OnPresetSelected" />
+                        </StackPanel>
+
+                        <Grid ColumnSpacing="12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+
+                            <ComboBox
+                                x:Name="ThemeModeCombo"
+                                Grid.Column="0"
+                                HorizontalAlignment="Stretch"
+                                Header="Тема"
+                                SelectionChanged="OnAppearanceInputChanged">
+                                <ComboBoxItem Content="Системная" Tag="System" />
+                                <ComboBoxItem Content="Тёмная" Tag="Dark" />
+                                <ComboBoxItem Content="Светлая" Tag="Light" />
+                            </ComboBox>
+
+                            <ComboBox
+                                x:Name="BackdropStyleCombo"
+                                Grid.Column="1"
+                                HorizontalAlignment="Stretch"
+                                Header="Материал стекла"
+                                SelectionChanged="OnAppearanceInputChanged">
+                                <ComboBoxItem Content="Liquid Glass (Acrylic)" Tag="LiquidGlass" />
+                                <ComboBoxItem Content="Mica" Tag="Mica" />
+                                <ComboBoxItem Content="Mica Alt" Tag="MicaAlt" />
+                                <ComboBoxItem Content="Сплошной фон" Tag="Solid" />
+                            </ComboBox>
+                        </Grid>
+
+                        <!-- Custom Color Pickers -->
+                        <Grid ColumnSpacing="12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+
+                            <StackPanel Grid.Column="0" Spacing="6">
+                                <TextBlock Text="Акцентный цвет" FontSize="12.5" />
+                                <Grid ColumnSpacing="6">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <Border
+                                        x:Name="AccentSwatch"
+                                        Grid.Column="0"
+                                        Width="30"
+                                        Height="30"
+                                        CornerRadius="6"
+                                        BorderThickness="1"
+                                        BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" />
+                                    <TextBox
+                                        x:Name="AccentHexBox"
+                                        Grid.Column="1"
+                                        PlaceholderText="#38BDF8"
+                                        TextChanged="OnHexBoxChanged" />
+                                    <Button Grid.Column="2" Content="Палитра">
+                                        <Button.Flyout>
+                                            <Flyout>
+                                                <ColorPicker
+                                                    x:Name="AccentColorPicker"
+                                                    IsAlphaEnabled="False"
+                                                    ColorChanged="OnAccentPickerChanged" />
+                                            </Flyout>
+                                        </Button.Flyout>
+                                    </Button>
+                                </Grid>
+                            </StackPanel>
+
+                            <StackPanel Grid.Column="1" Spacing="6">
+                                <TextBlock Text="Оттенок стекла" FontSize="12.5" />
+                                <Grid ColumnSpacing="6">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <Border
+                                        x:Name="TintSwatch"
+                                        Grid.Column="0"
+                                        Width="30"
+                                        Height="30"
+                                        CornerRadius="6"
+                                        BorderThickness="1"
+                                        BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" />
+                                    <TextBox
+                                        x:Name="TintHexBox"
+                                        Grid.Column="1"
+                                        PlaceholderText="#111927"
+                                        TextChanged="OnHexBoxChanged" />
+                                    <Button Grid.Column="2" Content="Палитра">
+                                        <Button.Flyout>
+                                            <Flyout>
+                                                <ColorPicker
+                                                    x:Name="TintColorPicker"
+                                                    IsAlphaEnabled="False"
+                                                    ColorChanged="OnTintPickerChanged" />
+                                            </Flyout>
+                                        </Button.Flyout>
+                                    </Button>
+                                </Grid>
+                            </StackPanel>
+                        </Grid>
+
+                        <!-- Sliders stacked cleanly with plenty of width -->
+                        <Slider
+                            x:Name="OpacitySlider"
+                            Header="Плотность стекла (%)"
+                            Minimum="25"
+                            Maximum="92"
+                            ValueChanged="OnSliderChanged" />
+
+                        <Grid ColumnSpacing="16">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+
+                            <Slider
+                                x:Name="SpecularSlider"
+                                Grid.Column="0"
+                                Header="Блик грани (%)"
+                                Minimum="5"
+                                Maximum="80"
+                                ValueChanged="OnSliderChanged" />
+
+                            <Slider
+                                x:Name="CornerRadiusSlider"
+                                Grid.Column="1"
+                                Header="Скругление углов (px)"
+                                Minimum="4"
+                                Maximum="22"
+                                ValueChanged="OnSliderChanged" />
+                        </Grid>
+
+                        <!-- Live Glass Preview Card -->
+                        <Border
+                            x:Name="GlassPreviewBorder"
+                            Padding="14"
+                            CornerRadius="14"
+                            BorderThickness="1.5">
+                            <Grid ColumnSpacing="12">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <Border
+                                    x:Name="PreviewAccentBadge"
+                                    Grid.Column="0"
+                                    Width="36"
+                                    Height="36"
+                                    CornerRadius="10">
+                                    <FontIcon Glyph="&#xE7FC;" FontSize="16" Foreground="White" />
+                                </Border>
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+                                    <TextBlock Text="Предпросмотр Liquid Glass" FontWeight="SemiBold" FontSize="13.5" TextTrimming="CharacterEllipsis" />
+                                    <TextBlock
+                                        Text="Прозрачность, оттенок, акцент и световой блик"
+                                        FontSize="11.5"
+                                        TextWrapping="Wrap"
+                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                </StackPanel>
+                                <Border
+                                    x:Name="PreviewStatusPill"
+                                    Grid.Column="2"
+                                    CornerRadius="6"
+                                    Padding="10,4"
+                                    VerticalAlignment="Center">
+                                    <TextBlock Text="Акцент" FontSize="11.5" FontWeight="SemiBold" Foreground="White" />
+                                </Border>
+                            </Grid>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+            </PivotItem>
+
+            <!-- TAB 3: CUSTOM CATEGORIES -->
+            <PivotItem Header="Категории">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="0,8,16,8">
+                    <StackPanel Spacing="12">
+                        <TextBlock
+                            Text="Создай собственные категории помимо стандартных — они появятся в фильтрах, меню создания и переносе папок."
+                            FontSize="12"
+                            TextWrapping="Wrap"
+                            Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+
+                        <!-- Add Custom Category Form -->
+                        <Border
+                            CornerRadius="10"
+                            Padding="12"
+                            BorderThickness="1"
+                            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                            Background="{ThemeResource SubtleFillColorSecondaryBrush}">
+                            <StackPanel Spacing="10">
+                                <TextBlock Text="Новая категория" FontWeight="SemiBold" FontSize="13" />
+
+                                <Grid ColumnSpacing="10">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBox
+                                        x:Name="NewCatNameBox"
+                                        Grid.Column="0"
+                                        Header="Название"
+                                        PlaceholderText="Например: Unreal Engine 5" />
+                                    <TextBox
+                                        x:Name="NewCatFolderBox"
+                                        Grid.Column="1"
+                                        Header="Папка в корне (необязательно)"
+                                        PlaceholderText="Unreal-Games" />
+                                </Grid>
+
+                                <TextBox
+                                    x:Name="NewCatSubfoldersBox"
+                                    Header="Авто-подпапки (через запятую)"
+                                    Text="src, assets, builds, docs" />
+
+                                <Grid ColumnSpacing="12">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+
+                                    <ComboBox
+                                        x:Name="NewCatGlyphCombo"
+                                        Grid.Column="0"
+                                        Header="Иконка"
+                                        HorizontalAlignment="Stretch"
+                                        SelectedIndex="0">
+                                        <ComboBox.ItemTemplate>
+                                            <DataTemplate>
+                                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                                    <FontIcon Glyph="{Binding Glyph}" FontSize="14" />
+                                                    <TextBlock Text="{Binding Label}" FontSize="12" />
+                                                </StackPanel>
+                                            </DataTemplate>
+                                        </ComboBox.ItemTemplate>
+                                    </ComboBox>
+
+                                    <StackPanel Grid.Column="1" Spacing="6">
+                                        <TextBlock Text="Цвет категории" FontSize="12.5" />
+                                        <Button HorizontalAlignment="Stretch" Padding="10,6">
+                                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                                <Border x:Name="NewCatColorSwatch" Width="16" Height="16" CornerRadius="4" Background="#38BDF8" />
+                                                <TextBlock Text="Выбрать цвет..." FontSize="12" />
+                                            </StackPanel>
+                                            <Button.Flyout>
+                                                <Flyout>
+                                                    <ColorPicker
+                                                        x:Name="NewCatColorPicker"
+                                                        IsAlphaEnabled="False"
+                                                        ColorChanged="OnNewCatColorChanged" />
+                                                </Flyout>
+                                            </Button.Flyout>
+                                        </Button>
+                                    </StackPanel>
+                                </Grid>
+
+                                <Button
+                                    Style="{StaticResource AccentButtonStyle}"
+                                    Content="+ Добавить категорию"
+                                    Click="OnAddCustomCategoryClick" />
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Existing Custom Categories List -->
+                        <StackPanel Spacing="6">
+                            <TextBlock Text="МОИ КАТЕГОРИИ" FontSize="11" FontWeight="SemiBold" Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
+                            <TextBlock
+                                x:Name="NoCustomCategoriesText"
+                                Text="Пока нет своих категорий. Добавь первую выше!"
+                                FontSize="12"
+                                Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                            <ItemsRepeater x:Name="CustomCategoriesRepeater">
+                                <ItemsRepeater.ItemTemplate>
+                                    <DataTemplate x:DataType="models:CustomCategoryDefinition">
+                                        <Border
+                                            Margin="0,3"
+                                            CornerRadius="8"
+                                            Padding="10,8"
+                                            BorderThickness="1"
+                                            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                                            Background="{ThemeResource LayerFillColorDefaultBrush}">
+                                            <Grid ColumnSpacing="10">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="Auto" />
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                </Grid.ColumnDefinitions>
+
+                                                <FontIcon
+                                                    Grid.Column="0"
+                                                    Glyph="{x:Bind Glyph}"
+                                                    FontSize="16"
+                                                    Foreground="{x:Bind AccentHex, Converter={StaticResource HexToBrush}}" />
+
+                                                <StackPanel Grid.Column="1" Spacing="2">
+                                                    <TextBlock Text="{x:Bind DisplayName}" FontWeight="SemiBold" FontSize="13" TextTrimming="CharacterEllipsis" />
+                                                    <TextBlock Text="{x:Bind FolderName}" FontSize="11.5" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextTrimming="CharacterEllipsis" />
+                                                </StackPanel>
+
+                                                <Button
+                                                    Grid.Column="2"
+                                                    Padding="8,4"
+                                                    Tag="{x:Bind Id}"
+                                                    Click="OnRemoveCustomCategoryClick"
+                                                    ToolTipService.ToolTip="Удалить категорию">
+                                                    <FontIcon Glyph="&#xE74D;" FontSize="12" Foreground="#F85149" />
+                                                </Button>
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsRepeater.ItemTemplate>
+                            </ItemsRepeater>
+                        </StackPanel>
+                    </StackPanel>
+                </ScrollViewer>
+            </PivotItem>
+
+            <!-- TAB 4: UPDATES -->
+            <PivotItem Header="Обновления">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="0,8,16,8">
+                    <StackPanel Spacing="14">
+                        <Border
+                            CornerRadius="10"
+                            Padding="14"
+                            BorderThickness="1"
+                            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                            Background="{ThemeResource SubtleFillColorSecondaryBrush}">
+                            <StackPanel Spacing="6">
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <FontIcon Glyph="&#xE895;" FontSize="16" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
+                                    <TextBlock Text="Текущая версия:" FontWeight="SemiBold" />
+                                    <TextBlock Text="{x:Bind ViewModel.CurrentAppVersionText, Mode=OneWay}" FontWeight="SemiBold" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
+                                </StackPanel>
+                                <TextBlock
+                                    Text="Источник обновлений: github.com/Saigeko/OrganizerWork (Releases)"
+                                    FontSize="12"
+                                    TextWrapping="Wrap"
+                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                <TextBlock
+                                    Text="{x:Bind ViewModel.UpdateStatusText, Mode=OneWay}"
+                                    FontSize="12.5"
+                                    TextWrapping="Wrap"
+                                    Margin="0,4,0,0" />
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Download Progress -->
+                        <Border
+                            CornerRadius="8"
+                            Padding="12"
+                            Background="{ThemeResource LayerFillColorDefaultBrush}"
+                            BorderThickness="1"
+                            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                            Visibility="{x:Bind ViewModel.IsDownloadingUpdate, Mode=OneWay, Converter={StaticResource BoolToVisibility}}">
+                            <StackPanel Spacing="8">
+                                <Grid ColumnSpacing="8">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock
+                                        Grid.Column="0"
+                                        Text="{x:Bind ViewModel.UpdateStatusText, Mode=OneWay}"
+                                        FontSize="12"
+                                        VerticalAlignment="Center"
+                                        TextTrimming="CharacterEllipsis" />
+                                    <Button
+                                        Grid.Column="1"
+                                        Content="Отмена"
+                                        Padding="10,4"
+                                        Command="{x:Bind ViewModel.CancelUpdateDownloadCommand}" />
+                                </Grid>
+                                <ProgressBar
+                                    Minimum="0"
+                                    Maximum="100"
+                                    Value="{x:Bind ViewModel.UpdateDownloadPercent, Mode=OneWay}" />
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Action Buttons -->
+                        <Grid ColumnSpacing="10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+
+                            <Button
+                                Grid.Column="0"
+                                HorizontalAlignment="Stretch"
+                                Click="OnCheckUpdatesClick">
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <FontIcon Glyph="&#xE72C;" FontSize="13" />
+                                    <TextBlock Text="Проверить обновления" FontSize="12.5" />
+                                </StackPanel>
+                            </Button>
+
+                            <Button
+                                Grid.Column="1"
+                                HorizontalAlignment="Stretch"
+                                Style="{StaticResource AccentButtonStyle}"
+                                IsEnabled="{x:Bind ViewModel.HasAvailableUpdate, Mode=OneWay}"
+                                Command="{x:Bind ViewModel.DownloadAndInstallUpdateCommand}">
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <FontIcon Glyph="&#xE896;" FontSize="13" />
+                                    <TextBlock Text="Загрузить обновление" FontSize="12.5" />
+                                </StackPanel>
+                            </Button>
+                        </Grid>
+
+                        <Button
+                            HorizontalAlignment="Left"
+                            Command="{x:Bind ViewModel.OpenAvailableReleasePageCommand}">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <FontIcon Glyph="&#xE8A7;" FontSize="12" />
+                                <TextBlock Text="Открыть страницу релизов на GitHub" FontSize="12" />
+                            </StackPanel>
+                        </Button>
+
+                        <!-- Release Notes -->
+                        <Border
+                            CornerRadius="8"
+                            Padding="12"
+                            BorderThickness="1"
+                            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                            Background="{ThemeResource LayerFillColorDefaultBrush}"
+                            Visibility="{x:Bind ViewModel.HasAvailableUpdate, Mode=OneWay, Converter={StaticResource BoolToVisibility}}">
+                            <StackPanel Spacing="6">
+                                <TextBlock Text="Что нового в обновлении:" FontWeight="SemiBold" FontSize="13" />
+                                <TextBlock
+                                    Text="{x:Bind ViewModel.AvailableUpdateNotes, Mode=OneWay}"
+                                    FontSize="12"
+                                    TextWrapping="Wrap"
+                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+            </PivotItem>
+        </Pivot>
+    </Grid>
+</ContentDialog>

@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ContentDialog
+    x:Class="OrganizerWork.App.Dialogs.NewProjectDialog"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:models="using:OrganizerWork.Core.Models"
+    Title="Новый проект"
+    PrimaryButtonText="Создать"
+    CloseButtonText="Отмена"
+    DefaultButton="Primary">
+
+    <ContentDialog.Resources>
+        <x:Double x:Key="ContentDialogMaxWidth">660</x:Double>
+    </ContentDialog.Resources>
+
+    <ScrollViewer MaxHeight="560" VerticalScrollBarVisibility="Auto">
+        <StackPanel Spacing="12" Width="520" Padding="0,4,16,4">
+
+            <InfoBar
+                x:Name="DetectionBanner"
+                IsOpen="False"
+                IsClosable="False"
+                Severity="Informational"
+                Title="Автоопределение проекта" />
+
+            <TextBox
+                x:Name="NameBox"
+                Header="Название проекта"
+                PlaceholderText="Например: SkyBlock-Server, PixelQuest, NoteSync..."
+                TextChanged="OnPreviewInputChanged" />
+
+            <Grid ColumnSpacing="12">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+
+                <ComboBox
+                    x:Name="CategoryBox"
+                    Grid.Column="0"
+                    HorizontalAlignment="Stretch"
+                    Header="Категория"
+                    DisplayMemberPath="DisplayName"
+                    SelectionChanged="OnCategoryChanged" />
+
+                <ComboBox
+                    x:Name="StatusBox"
+                    Grid.Column="1"
+                    HorizontalAlignment="Stretch"
+                    Header="Статус"
+                    DisplayMemberPath="Label" />
+            </Grid>
+
+            <Grid ColumnSpacing="12">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+
+                <ComboBox
+                    x:Name="PriorityBox"
+                    Grid.Column="0"
+                    HorizontalAlignment="Stretch"
+                    Header="Приоритет"
+                    DisplayMemberPath="Label" />
+
+                <TextBox
+                    x:Name="TagsBox"
+                    Grid.Column="1"
+                    Header="Теги (через запятую)"
+                    PlaceholderText="godot, 2d, rpg" />
+            </Grid>
+
+            <TextBox
+                x:Name="DescriptionBox"
+                Header="Короткое описание / идея"
+                PlaceholderText="Что за проект, основные фичи или стек..."
+                AcceptsReturn="True"
+                TextWrapping="Wrap"
+                MinHeight="68" />
+
+            <TextBox
+                x:Name="CustomSubfoldersBox"
+                Header="Дополнительные подпапки (через запятую, необязательно)"
+                PlaceholderText="sprites, shaders, server-pack" />
+
+            <StackPanel
+                x:Name="ImportOptionsPanel"
+                Visibility="Collapsed"
+                Spacing="8"
+                Padding="12"
+                CornerRadius="8"
+                Background="{ThemeResource CardBackgroundFillColorSecondaryBrush}">
+                <TextBlock Text="Параметры импорта файлов" FontWeight="SemiBold" />
+                <RadioButtons x:Name="TransferModeRadio" SelectedIndex="0" MaxColumns="2">
+                    <RadioButton Content="Скопировать (безопасно)" Tag="Copy" />
+                    <RadioButton Content="Переместить в органайзер" Tag="Move" />
+                </RadioButtons>
+                <CheckBox
+                    x:Name="AddTemplateSubfoldersCheck"
+                    Content="Добавить стандартные подпапки категории"
+                    IsChecked="True" />
+                <CheckBox
+                    x:Name="ExtractZipCheck"
+                    Content="Распаковать .zip архив внутрь проекта"
+                    Visibility="Collapsed"
+                    IsChecked="True" />
+            </StackPanel>
+
+            <StackPanel Orientation="Horizontal" Spacing="16">
+                <CheckBox x:Name="CreateReadmeCheck" Content="Создать README.md" IsChecked="True" />
+                <CheckBox x:Name="CreateGitIgnoreCheck" Content="Создать .gitignore" IsChecked="True" />
+            </StackPanel>
+
+            <Border
+                Padding="10,8"
+                CornerRadius="6"
+                Background="{ThemeResource SubtleFillColorSecondaryBrush}">
+                <StackPanel Spacing="4">
+                    <TextBlock
+                        x:Name="PathPreviewText"
+                        FontSize="12"
+                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                        TextWrapping="Wrap" />
+                    <TextBlock
+                        x:Name="SubfoldersPreviewText"
+                        FontSize="11.5"
+                        Foreground="{ThemeResource TextFillColorTertiaryBrush}"
+                        TextWrapping="Wrap" />
+                </StackPanel>
+            </Border>
+
+        </StackPanel>
+    </ScrollViewer>
+</ContentDialog>

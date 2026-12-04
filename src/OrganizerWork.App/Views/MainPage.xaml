@@ -1,0 +1,1143 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page
+    x:Class="OrganizerWork.App.Views.MainPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:models="using:OrganizerWork.Core.Models"
+    xmlns:vm="using:OrganizerWork.Core.ViewModels">
+
+    <Page.Resources>
+        <MenuFlyout x:Name="ProjectContextFlyout" Closed="OnContextFlyoutClosed">
+            <MenuFlyoutItem x:Name="CtxHeaderItem" IsEnabled="False" Text="Проект" />
+            <MenuFlyoutSeparator />
+            <MenuFlyoutItem x:Name="CtxEditItem" Text="Редактировать..." Click="OnContextEditClick">
+                <MenuFlyoutItem.Icon>
+                    <FontIcon Glyph="&#xE70F;" />
+                </MenuFlyoutItem.Icon>
+            </MenuFlyoutItem>
+
+            <MenuFlyoutSubItem Text="Поставить статус">
+                <MenuFlyoutSubItem.Icon>
+                    <FontIcon Glyph="&#xE8FD;" />
+                </MenuFlyoutSubItem.Icon>
+                <MenuFlyoutItem Text="Запланирован" Tag="Planned" Click="OnBatchStatusMenuClick" />
+                <MenuFlyoutItem Text="В работе" Tag="InProgress" Click="OnBatchStatusMenuClick" />
+                <MenuFlyoutItem Text="На паузе" Tag="OnHold" Click="OnBatchStatusMenuClick" />
+                <MenuFlyoutItem Text="Готов" Tag="Completed" Click="OnBatchStatusMenuClick" />
+                <MenuFlyoutItem Text="Архив" Tag="Archived" Click="OnBatchStatusMenuClick" />
+            </MenuFlyoutSubItem>
+
+            <MenuFlyoutSubItem Text="Приоритет">
+                <MenuFlyoutSubItem.Icon>
+                    <FontIcon Glyph="&#xE7C1;" />
+                </MenuFlyoutSubItem.Icon>
+                <MenuFlyoutItem Text="Низкий" Tag="Low" Click="OnBatchPriorityMenuClick" />
+                <MenuFlyoutItem Text="Средний" Tag="Medium" Click="OnBatchPriorityMenuClick" />
+                <MenuFlyoutItem Text="Высокий" Tag="High" Click="OnBatchPriorityMenuClick" />
+                <MenuFlyoutItem Text="Срочно" Tag="Critical" Click="OnBatchPriorityMenuClick" />
+            </MenuFlyoutSubItem>
+
+            <MenuFlyoutSubItem x:Name="CtxCategorySubMenu" Text="Сменить тип (перенести папку)">
+                <MenuFlyoutSubItem.Icon>
+                    <FontIcon Glyph="&#xE8B7;" />
+                </MenuFlyoutSubItem.Icon>
+            </MenuFlyoutSubItem>
+
+            <MenuFlyoutItem x:Name="CtxPinItem" Text="Закрепить / Открепить" Click="OnContextPinClick">
+                <MenuFlyoutItem.Icon>
+                    <FontIcon Glyph="&#xE718;" />
+                </MenuFlyoutItem.Icon>
+            </MenuFlyoutItem>
+
+            <MenuFlyoutSeparator x:Name="CtxLaunchSeparator" />
+            <MenuFlyoutItem x:Name="CtxExplorerItem" Text="Открыть в Проводнике" Click="OnContextExplorerClick">
+                <MenuFlyoutItem.Icon>
+                    <FontIcon Glyph="&#xE838;" />
+                </MenuFlyoutItem.Icon>
+            </MenuFlyoutItem>
+            <MenuFlyoutItem x:Name="CtxVsCodeItem" Text="Открыть в VS Code" Click="OnContextVsCodeClick">
+                <MenuFlyoutItem.Icon>
+                    <FontIcon Glyph="&#xE943;" />
+                </MenuFlyoutItem.Icon>
+            </MenuFlyoutItem>
+            <MenuFlyoutItem x:Name="CtxTerminalItem" Text="Открыть в Терминале" Click="OnContextTerminalClick">
+                <MenuFlyoutItem.Icon>
+                    <FontIcon Glyph="&#xE756;" />
+                </MenuFlyoutItem.Icon>
+            </MenuFlyoutItem>
+
+            <MenuFlyoutSeparator />
+            <MenuFlyoutItem x:Name="CtxMultiSelectItem" Text="Выбрать несколько..." Click="OnContextStartMultiSelectClick">
+                <MenuFlyoutItem.Icon>
+                    <FontIcon Glyph="&#xE762;" />
+                </MenuFlyoutItem.Icon>
+            </MenuFlyoutItem>
+            <MenuFlyoutItem Text="Удалить..." Click="OnContextDeleteClick">
+                <MenuFlyoutItem.Icon>
+                    <FontIcon Glyph="&#xE74D;" Foreground="#F85149" />
+                </MenuFlyoutItem.Icon>
+            </MenuFlyoutItem>
+        </MenuFlyout>
+    </Page.Resources>
+
+    <Grid RowSpacing="0">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="44" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="28" />
+        </Grid.RowDefinitions>
+
+        <!-- Custom Title Bar -->
+        <Grid
+            x:Name="AppTitleBar"
+            Grid.Row="0"
+            Padding="16,0"
+            ColumnSpacing="10">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <Image
+                Grid.Column="0"
+                Source="ms-appx:///Assets/OrganizerWork.png"
+                Width="22"
+                Height="22"
+                VerticalAlignment="Center" />
+
+            <TextBlock
+                Grid.Column="1"
+                Text="OrganizerWork"
+                FontWeight="SemiBold"
+                FontSize="13.5"
+                VerticalAlignment="Center" />
+
+            <Border
+                Grid.Column="2"
+                CornerRadius="6"
+                Padding="7,2"
+                VerticalAlignment="Center"
+                Background="{ThemeResource SubtleFillColorSecondaryBrush}"
+                BorderThickness="1"
+                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}">
+                <TextBlock
+                    Text="by Terminal11"
+                    FontSize="11"
+                    FontWeight="SemiBold"
+                    Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
+            </Border>
+
+            <TextBlock
+                Grid.Column="3"
+                Text="Единый органайзер проектов разработчика"
+                FontSize="12"
+                TextTrimming="CharacterEllipsis"
+                Margin="0,0,150,0"
+                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                VerticalAlignment="Center" />
+        </Grid>
+
+        <!-- Top Update Notification Banner -->
+        <InfoBar
+            Grid.Row="1"
+            Margin="12,0,12,4"
+            Severity="Informational"
+            IsOpen="{x:Bind ViewModel.IsUpdateBannerVisible, Mode=OneWay}"
+            IsClosable="True"
+            Title="{x:Bind ViewModel.AvailableUpdateBannerTitle, Mode=OneWay}"
+            Message="{x:Bind ViewModel.AvailableUpdateBannerMessage, Mode=OneWay}"
+            Closed="OnUpdateBannerClosed">
+            <InfoBar.ActionButton>
+                <Button
+                    Content="Загрузить и обновить"
+                    Style="{StaticResource AccentButtonStyle}"
+                    Visibility="{x:Bind ViewModel.IsDownloadingUpdate, Mode=OneWay, Converter={StaticResource InverseBoolToVisibility}}"
+                    Command="{x:Bind ViewModel.DownloadAndInstallUpdateCommand}" />
+            </InfoBar.ActionButton>
+            <InfoBar.Content>
+                <StackPanel
+                    Spacing="6"
+                    Margin="0,0,0,8"
+                    Visibility="{x:Bind ViewModel.IsDownloadingUpdate, Mode=OneWay, Converter={StaticResource BoolToVisibility}}">
+                    <Grid ColumnSpacing="8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock
+                            Grid.Column="0"
+                            Text="{x:Bind ViewModel.UpdateStatusText, Mode=OneWay}"
+                            FontSize="12"
+                            VerticalAlignment="Center" />
+                        <Button
+                            Grid.Column="1"
+                            Content="Отмена"
+                            Padding="8,2"
+                            FontSize="11.5"
+                            Command="{x:Bind ViewModel.CancelUpdateDownloadCommand}" />
+                    </Grid>
+                    <ProgressBar
+                        Minimum="0"
+                        Maximum="100"
+                        Value="{x:Bind ViewModel.UpdateDownloadPercent, Mode=OneWay}" />
+                </StackPanel>
+            </InfoBar.Content>
+        </InfoBar>
+
+        <!-- Main 3-Pane Workspace -->
+        <Grid Grid.Row="2" Padding="12,4,12,8" ColumnSpacing="12">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="252" />
+                <ColumnDefinition Width="*" MinWidth="340" />
+                <ColumnDefinition Width="432" />
+            </Grid.ColumnDefinitions>
+
+            <!-- LEFT SIDEBAR -->
+            <Border
+                x:Name="LeftSidebarPanel"
+                Grid.Column="0"
+                CornerRadius="14"
+                Padding="12"
+                BorderThickness="1"
+                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                Background="{ThemeResource CardBackgroundFillColorDefaultBrush}">
+
+                <Grid RowSpacing="10">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <!-- Primary Action Buttons -->
+                    <StackPanel Grid.Row="0" Spacing="8">
+                        <Button
+                            HorizontalAlignment="Stretch"
+                            Style="{StaticResource AccentButtonStyle}"
+                            Click="OnNewProjectClick">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <FontIcon Glyph="&#xE710;" FontSize="14" />
+                                <TextBlock Text="Новый проект" FontWeight="SemiBold" />
+                            </StackPanel>
+                        </Button>
+
+                        <Button
+                            HorizontalAlignment="Stretch"
+                            Click="OnImportFolderClick"
+                            ToolTipService.ToolTip="Выбрать существующую папку и перенести или скопировать её в общую рабочую директорию">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <FontIcon Glyph="&#xE8B5;" FontSize="14" />
+                                <TextBlock Text="Закинуть проект..." />
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+
+                    <!-- Quick Counters -->
+                    <Grid Grid.Row="1" ColumnSpacing="6" Margin="0,2,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Border Grid.Column="0" CornerRadius="6" Padding="8,6" Background="{ThemeResource SubtleFillColorSecondaryBrush}">
+                            <StackPanel>
+                                <TextBlock Text="{x:Bind ViewModel.TotalProjectsCount, Mode=OneWay}" FontSize="16" FontWeight="SemiBold" />
+                                <TextBlock Text="Всего" FontSize="11" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                            </StackPanel>
+                        </Border>
+                        <Border Grid.Column="1" CornerRadius="6" Padding="8,6" Background="{ThemeResource SubtleFillColorSecondaryBrush}">
+                            <StackPanel>
+                                <TextBlock Text="{x:Bind ViewModel.PlannedProjectsCount, Mode=OneWay}" FontSize="16" FontWeight="SemiBold" />
+                                <TextBlock Text="В планах" FontSize="11" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                            </StackPanel>
+                        </Border>
+                        <Border Grid.Column="2" CornerRadius="6" Padding="8,6" Background="{ThemeResource SubtleFillColorSecondaryBrush}">
+                            <StackPanel>
+                                <TextBlock Text="{x:Bind ViewModel.InProgressProjectsCount, Mode=OneWay}" FontSize="16" FontWeight="SemiBold" />
+                                <TextBlock Text="В работе" FontSize="11" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+
+                    <!-- Filters -->
+                    <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto">
+                        <StackPanel Spacing="12" Padding="0,4">
+                            <StackPanel Spacing="4">
+                                <TextBlock
+                                    Text="КАТЕГОРИИ"
+                                    FontSize="11"
+                                    FontWeight="SemiBold"
+                                    Foreground="{ThemeResource TextFillColorTertiaryBrush}"
+                                    Margin="4,0,0,2" />
+
+                                <ListView
+                                    x:Name="CategoryFilterList"
+                                    SelectionMode="Single"
+                                    SelectionChanged="OnCategoryFilterSelectionChanged">
+                                    <ListViewItem Tag="ALL" IsSelected="True">
+                                        <StackPanel Orientation="Horizontal" Spacing="10">
+                                            <FontIcon Glyph="&#xE8A9;" FontSize="14" />
+                                            <TextBlock Text="Все проекты" />
+                                        </StackPanel>
+                                    </ListViewItem>
+                                    <ListViewItem Tag="PINNED">
+                                        <StackPanel Orientation="Horizontal" Spacing="10">
+                                            <FontIcon Glyph="&#xE718;" FontSize="14" />
+                                            <TextBlock Text="Закреплённые" />
+                                        </StackPanel>
+                                    </ListViewItem>
+                                </ListView>
+                            </StackPanel>
+
+                            <StackPanel Spacing="6">
+                                <TextBlock
+                                    Text="СТАТУС"
+                                    FontSize="11"
+                                    FontWeight="SemiBold"
+                                    Foreground="{ThemeResource TextFillColorTertiaryBrush}"
+                                    Margin="4,0,0,0" />
+                                <ComboBox
+                                    x:Name="StatusFilterCombo"
+                                    HorizontalAlignment="Stretch"
+                                    SelectedIndex="0"
+                                    SelectionChanged="OnStatusFilterChanged">
+                                    <ComboBoxItem Content="Любой статус" Tag="ALL" />
+                                    <ComboBoxItem Content="Запланирован" Tag="Planned" />
+                                    <ComboBoxItem Content="В работе" Tag="InProgress" />
+                                    <ComboBoxItem Content="На паузе" Tag="OnHold" />
+                                    <ComboBoxItem Content="Готов" Tag="Completed" />
+                                    <ComboBoxItem Content="Архив" Tag="Archived" />
+                                </ComboBox>
+                            </StackPanel>
+                        </StackPanel>
+                    </ScrollViewer>
+
+                    <!-- Workspace Footer -->
+                    <Border
+                        Grid.Row="3"
+                        CornerRadius="8"
+                        Padding="10"
+                        Background="{ThemeResource SubtleFillColorSecondaryBrush}">
+                        <StackPanel Spacing="8">
+                            <StackPanel Spacing="2">
+                                <TextBlock
+                                    Text="РАБОЧАЯ ПАПКА"
+                                    FontSize="10.5"
+                                    FontWeight="SemiBold"
+                                    Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
+                                <TextBlock
+                                    Text="{x:Bind ViewModel.WorkspaceRootPath, Mode=OneWay}"
+                                    FontSize="11.5"
+                                    TextTrimming="CharacterEllipsis"
+                                    ToolTipService.ToolTip="{x:Bind ViewModel.WorkspaceRootPath, Mode=OneWay}" />
+                            </StackPanel>
+
+                            <StackPanel Spacing="6">
+                                <Button
+                                    HorizontalAlignment="Stretch"
+                                    Command="{x:Bind ViewModel.OpenWorkspaceInExplorerCommand}"
+                                    ToolTipService.ToolTip="Открыть корневую папку проектов">
+                                    <StackPanel Orientation="Horizontal" Spacing="6">
+                                        <FontIcon Glyph="&#xE838;" FontSize="12" />
+                                        <TextBlock Text="Открыть папку" FontSize="12" />
+                                    </StackPanel>
+                                </Button>
+
+                                <Grid ColumnSpacing="6">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <Button
+                                        Grid.Column="0"
+                                        HorizontalAlignment="Stretch"
+                                        Padding="6,5"
+                                        Click="OnScanWorkspaceClick"
+                                        ToolTipService.ToolTip="Пересканировать папку">
+                                        <FontIcon Glyph="&#xE72C;" FontSize="13" />
+                                    </Button>
+                                    <Button
+                                        Grid.Column="1"
+                                        HorizontalAlignment="Stretch"
+                                        Padding="6,5"
+                                        Click="OnAppearanceSettingsClick"
+                                        ToolTipService.ToolTip="Цвета и стиль Liquid Glass">
+                                        <FontIcon Glyph="&#xE790;" FontSize="13" />
+                                    </Button>
+                                    <Button
+                                        Grid.Column="2"
+                                        HorizontalAlignment="Stretch"
+                                        Padding="6,5"
+                                        Click="OnSettingsClick"
+                                        ToolTipService.ToolTip="Настройки и свои категории">
+                                        <FontIcon Glyph="&#xE713;" FontSize="13" />
+                                    </Button>
+                                </Grid>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </Border>
+
+            <!-- CENTER PANE -->
+            <Border
+                x:Name="WorkspaceDropSurface"
+                Grid.Column="1"
+                CornerRadius="10"
+                Padding="12"
+                BorderThickness="1"
+                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                AllowDrop="True"
+                DragOver="OnWorkspaceDragOver"
+                DragLeave="OnWorkspaceDragLeave"
+                Drop="OnWorkspaceDrop">
+
+                <Grid RowSpacing="10">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+
+                    <!-- Search Box + Multi-Select Toggle -->
+                    <Grid Grid.Row="0" ColumnSpacing="8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBox
+                            Grid.Column="0"
+                            PlaceholderText="Поиск по названию, описанию, тегам..."
+                            Text="{x:Bind ViewModel.SearchQuery, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                        <ToggleButton
+                            x:Name="MultiSelectToggle"
+                            Grid.Column="1"
+                            IsChecked="{x:Bind ViewModel.IsMultiSelectMode, Mode=TwoWay}"
+                            Checked="OnMultiSelectToggleChanged"
+                            Unchecked="OnMultiSelectToggleChanged"
+                            ToolTipService.ToolTip="Режим массового выбора (также работает Ctrl+клик и Shift+клик)">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <FontIcon Glyph="&#xE762;" FontSize="13" />
+                                <TextBlock Text="Выбрать" FontSize="12" />
+                            </StackPanel>
+                        </ToggleButton>
+                        <ProgressRing
+                            Grid.Column="2"
+                            Width="22"
+                            Height="22"
+                            IsActive="{x:Bind ViewModel.IsLoading, Mode=OneWay}"
+                            Visibility="{x:Bind ViewModel.IsLoading, Mode=OneWay, Converter={StaticResource BoolToVisibility}}" />
+                    </Grid>
+
+                    <!-- Bulk Action Bar -->
+                    <Border
+                        Grid.Row="1"
+                        CornerRadius="8"
+                        Padding="10,8"
+                        BorderThickness="1"
+                        BorderBrush="{ThemeResource AccentTextFillColorPrimaryBrush}"
+                        Background="{ThemeResource SubtleFillColorSecondaryBrush}"
+                        Visibility="{x:Bind ViewModel.ShowBulkActionsBar, Mode=OneWay, Converter={StaticResource BoolToVisibility}}">
+                        <StackPanel Spacing="8">
+                            <Grid ColumnSpacing="6">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock
+                                    Grid.Column="0"
+                                    Text="{x:Bind ViewModel.BulkSelectionSummary, Mode=OneWay}"
+                                    FontWeight="SemiBold"
+                                    FontSize="12.5"
+                                    VerticalAlignment="Center" />
+                                <Button
+                                    Grid.Column="1"
+                                    Content="Выбрать все"
+                                    Padding="8,3"
+                                    FontSize="11.5"
+                                    Click="OnSelectAllProjectsClick" />
+                                <Button
+                                    Grid.Column="2"
+                                    Content="Снять"
+                                    Padding="8,3"
+                                    FontSize="11.5"
+                                    Click="OnClearProjectSelectionClick" />
+                            </Grid>
+
+                            <ScrollViewer HorizontalScrollBarVisibility="Auto" HorizontalScrollMode="Auto" VerticalScrollBarVisibility="Disabled">
+                                <StackPanel Orientation="Horizontal" Spacing="6" Padding="0,0,4,2">
+                                    <Button Padding="8,4" FontSize="12">
+                                        <StackPanel Orientation="Horizontal" Spacing="4">
+                                            <FontIcon Glyph="&#xE8FD;" FontSize="12" />
+                                            <TextBlock Text="Статус" />
+                                            <FontIcon Glyph="&#xE70D;" FontSize="10" />
+                                        </StackPanel>
+                                        <Button.Flyout>
+                                            <MenuFlyout>
+                                                <MenuFlyoutItem Text="Запланирован" Tag="Planned" Click="OnBatchStatusMenuClick" />
+                                                <MenuFlyoutItem Text="В работе" Tag="InProgress" Click="OnBatchStatusMenuClick" />
+                                                <MenuFlyoutItem Text="На паузе" Tag="OnHold" Click="OnBatchStatusMenuClick" />
+                                                <MenuFlyoutItem Text="Готов" Tag="Completed" Click="OnBatchStatusMenuClick" />
+                                                <MenuFlyoutItem Text="Архив" Tag="Archived" Click="OnBatchStatusMenuClick" />
+                                            </MenuFlyout>
+                                        </Button.Flyout>
+                                    </Button>
+
+                                    <Button Padding="8,4" FontSize="12">
+                                        <StackPanel Orientation="Horizontal" Spacing="4">
+                                            <FontIcon Glyph="&#xE7C1;" FontSize="12" />
+                                            <TextBlock Text="Приоритет" />
+                                            <FontIcon Glyph="&#xE70D;" FontSize="10" />
+                                        </StackPanel>
+                                        <Button.Flyout>
+                                            <MenuFlyout>
+                                                <MenuFlyoutItem Text="Низкий" Tag="Low" Click="OnBatchPriorityMenuClick" />
+                                                <MenuFlyoutItem Text="Средний" Tag="Medium" Click="OnBatchPriorityMenuClick" />
+                                                <MenuFlyoutItem Text="Высокий" Tag="High" Click="OnBatchPriorityMenuClick" />
+                                                <MenuFlyoutItem Text="Срочно" Tag="Critical" Click="OnBatchPriorityMenuClick" />
+                                            </MenuFlyout>
+                                        </Button.Flyout>
+                                    </Button>
+
+                                    <Button Padding="8,4" FontSize="12">
+                                        <StackPanel Orientation="Horizontal" Spacing="4">
+                                            <FontIcon Glyph="&#xE8B7;" FontSize="12" />
+                                            <TextBlock Text="Тип" />
+                                            <FontIcon Glyph="&#xE70D;" FontSize="10" />
+                                        </StackPanel>
+                                        <Button.Flyout>
+                                            <MenuFlyout x:Name="BulkCategoryFlyout" />
+                                        </Button.Flyout>
+                                    </Button>
+
+                                    <Button Padding="8,4" FontSize="12" ToolTipService.ToolTip="Закрепить или открепить выбранные">
+                                        <FontIcon Glyph="&#xE718;" FontSize="12" />
+                                        <Button.Flyout>
+                                            <MenuFlyout>
+                                                <MenuFlyoutItem Text="Закрепить выбранные" Tag="Pin" Click="OnBatchPinMenuClick" />
+                                                <MenuFlyoutItem Text="Открепить выбранные" Tag="Unpin" Click="OnBatchPinMenuClick" />
+                                            </MenuFlyout>
+                                        </Button.Flyout>
+                                    </Button>
+
+                                    <Button Padding="8,4" Click="OnBatchDeleteClick" ToolTipService.ToolTip="Удалить выбранные проекты">
+                                        <FontIcon Glyph="&#xE74D;" FontSize="12" Foreground="#F85149" />
+                                    </Button>
+                                </StackPanel>
+                            </ScrollViewer>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Drop Hint Banner -->
+                    <Border
+                        x:Name="GlobalDropBanner"
+                        Grid.Row="2"
+                        CornerRadius="8"
+                        Padding="12,9"
+                        BorderThickness="1"
+                        BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}"
+                        Background="{ThemeResource SubtleFillColorSecondaryBrush}">
+                        <Grid ColumnSpacing="10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <FontIcon
+                                Grid.Column="0"
+                                Glyph="&#xE896;"
+                                FontSize="16"
+                                Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
+                            <TextBlock
+                                Grid.Column="1"
+                                Text="Перетащи сюда папку, файлы или .zip — создам проект и разложу по структуре"
+                                FontSize="12"
+                                TextWrapping="Wrap"
+                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                VerticalAlignment="Center" />
+                        </Grid>
+                    </Border>
+
+                    <!-- Active Transfer Progress -->
+                    <Border
+                        Grid.Row="3"
+                        CornerRadius="8"
+                        Padding="10,8"
+                        Background="{ThemeResource SubtleFillColorSecondaryBrush}"
+                        Visibility="{x:Bind ViewModel.IsTransferring, Mode=OneWay, Converter={StaticResource BoolToVisibility}}">
+                        <Grid RowSpacing="6" ColumnSpacing="8">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+
+                            <TextBlock
+                                Grid.Row="0"
+                                Grid.Column="0"
+                                Text="{x:Bind ViewModel.TransferStatusText, Mode=OneWay}"
+                                FontSize="12"
+                                TextTrimming="CharacterEllipsis" />
+                            <Button
+                                Grid.Row="0"
+                                Grid.Column="1"
+                                Content="Отмена"
+                                Padding="8,2"
+                                FontSize="11.5"
+                                Command="{x:Bind ViewModel.CancelTransferCommand}" />
+                            <ProgressBar
+                                Grid.Row="1"
+                                Grid.Column="0"
+                                Grid.ColumnSpan="2"
+                                Minimum="0"
+                                Maximum="100"
+                                Value="{x:Bind ViewModel.TransferProgressPercent, Mode=OneWay}" />
+                        </Grid>
+                    </Border>
+
+                    <!-- Empty State -->
+                    <StackPanel
+                        Grid.Row="4"
+                        VerticalAlignment="Center"
+                        HorizontalAlignment="Center"
+                        Spacing="10"
+                        Visibility="{x:Bind ViewModel.HasNoFilteredProjects, Mode=OneWay, Converter={StaticResource BoolToVisibility}}">
+                        <FontIcon Glyph="&#xE8B7;" FontSize="40" Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
+                        <TextBlock
+                            Text="Пока нет проектов по этому фильтру"
+                            FontSize="15"
+                            FontWeight="SemiBold"
+                            HorizontalAlignment="Center" />
+                        <TextBlock
+                            Text="Нажми «Новый проект» или перетащи папку/файлы прямо в это окно."
+                            FontSize="12.5"
+                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                            HorizontalAlignment="Center" />
+                    </StackPanel>
+
+                    <!-- Virtualized ListView of Projects -->
+                    <ListView
+                        x:Name="ProjectsListView"
+                        Grid.Row="4"
+                        ItemsSource="{x:Bind ViewModel.FilteredProjects, Mode=OneWay}"
+                        SelectionMode="Extended"
+                        SelectionChanged="OnProjectsSelectionChanged">
+                        <ListView.ItemContainerStyle>
+                            <Style TargetType="ListViewItem">
+                                <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                                <Setter Property="Padding" Value="2,4" />
+                            </Style>
+                        </ListView.ItemContainerStyle>
+                        <ListView.ItemTemplate>
+                            <DataTemplate x:DataType="vm:ProjectItemViewModel">
+                                <Border
+                                    CornerRadius="8"
+                                    Padding="12,10"
+                                    BorderThickness="1"
+                                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                                    Background="{ThemeResource LayerFillColorDefaultBrush}"
+                                    RightTapped="OnProjectCardRightTapped">
+                                    <Grid ColumnSpacing="10">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="4" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+
+                                        <Border
+                                            Grid.Column="0"
+                                            CornerRadius="2"
+                                            Background="{x:Bind CategoryAccentHex, Mode=OneWay, Converter={StaticResource HexToBrush}}" />
+
+                                        <StackPanel Grid.Column="1" Spacing="5">
+                                            <Grid ColumnSpacing="8">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="Auto" />
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                </Grid.ColumnDefinitions>
+
+                                                <FontIcon
+                                                    Grid.Column="0"
+                                                    Glyph="{x:Bind CategoryGlyph, Mode=OneWay}"
+                                                    FontSize="15"
+                                                    Foreground="{x:Bind CategoryAccentHex, Mode=OneWay, Converter={StaticResource HexToBrush}}" />
+
+                                                <TextBlock
+                                                    Grid.Column="1"
+                                                    Text="{x:Bind Name, Mode=OneWay}"
+                                                    FontSize="14.5"
+                                                    FontWeight="SemiBold"
+                                                    TextTrimming="CharacterEllipsis"
+                                                    VerticalAlignment="Center" />
+
+                                                <FontIcon
+                                                    Grid.Column="2"
+                                                    Glyph="&#xE718;"
+                                                    FontSize="12"
+                                                    Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
+                                                    Visibility="{x:Bind IsPinned, Mode=OneWay, Converter={StaticResource BoolToVisibility}}" />
+
+                                                <Border
+                                                    Grid.Column="3"
+                                                    CornerRadius="4"
+                                                    Padding="7,2"
+                                                    Background="{x:Bind Status, Mode=OneWay, Converter={StaticResource StatusToBrush}}">
+                                                    <TextBlock
+                                                        Text="{x:Bind StatusDisplayName, Mode=OneWay}"
+                                                        FontSize="11"
+                                                        FontWeight="SemiBold"
+                                                        Foreground="White" />
+                                                </Border>
+                                            </Grid>
+
+                                            <TextBlock
+                                                Text="{x:Bind Description, Mode=OneWay}"
+                                                FontSize="12"
+                                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                                MaxLines="2"
+                                                TextTrimming="CharacterEllipsis"
+                                                Visibility="{x:Bind Description, Mode=OneWay, Converter={StaticResource StringToVisibility}}" />
+
+                                            <Grid ColumnSpacing="10">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                </Grid.ColumnDefinitions>
+
+                                                <TextBlock
+                                                    Grid.Column="0"
+                                                    Text="{x:Bind RelativePath, Mode=OneWay}"
+                                                    FontSize="11.5"
+                                                    Foreground="{ThemeResource TextFillColorTertiaryBrush}"
+                                                    TextTrimming="CharacterEllipsis" />
+
+                                                <TextBlock
+                                                    Grid.Column="1"
+                                                    Text="{x:Bind TasksSummary, Mode=OneWay}"
+                                                    FontSize="11.5"
+                                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                                    Visibility="{x:Bind HasTasks, Mode=OneWay, Converter={StaticResource BoolToVisibility}}" />
+
+                                                <TextBlock
+                                                    Grid.Column="2"
+                                                    Text="{x:Bind TagsSummary, Mode=OneWay}"
+                                                    FontSize="11.5"
+                                                    Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
+                                                    Visibility="{x:Bind HasTags, Mode=OneWay, Converter={StaticResource BoolToVisibility}}" />
+                                            </Grid>
+                                        </StackPanel>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ListView.ItemTemplate>
+                    </ListView>
+                </Grid>
+            </Border>
+
+            <!-- RIGHT PANE -->
+            <Border
+                x:Name="RightInspectorPanel"
+                Grid.Column="2"
+                CornerRadius="14"
+                Padding="14"
+                BorderThickness="1"
+                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                Background="{ThemeResource CardBackgroundFillColorDefaultBrush}">
+
+                <Grid>
+                    <!-- Empty Selection Placeholder -->
+                    <StackPanel
+                        VerticalAlignment="Center"
+                        HorizontalAlignment="Center"
+                        Spacing="10"
+                        Padding="20"
+                        Visibility="{x:Bind ViewModel.HasSelectedProject, Mode=OneWay, Converter={StaticResource InverseBoolToVisibility}}">
+                        <FontIcon Glyph="&#xE756;" FontSize="38" Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
+                        <TextBlock Text="Выбери проект" FontSize="16" FontWeight="SemiBold" HorizontalAlignment="Center" />
+                        <TextBlock
+                            Text="Здесь появятся файлы проекта, заметки, чек-лист задач, Git-ветка и зона перетаскивания файлов прямо внутрь нужной подпапки."
+                            FontSize="12.5"
+                            TextWrapping="Wrap"
+                            TextAlignment="Center"
+                            Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                    </StackPanel>
+
+                    <!-- Active Project Inspector -->
+                    <ScrollViewer
+                        VerticalScrollBarVisibility="Auto"
+                        Visibility="{x:Bind ViewModel.HasSelectedProject, Mode=OneWay, Converter={StaticResource BoolToVisibility}}">
+
+                        <StackPanel Spacing="12" Padding="0,0,16,8">
+                            <Grid ColumnSpacing="8">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+
+                                <FontIcon
+                                    Grid.Column="0"
+                                    Glyph="{x:Bind ViewModel.SelectedProject.CategoryGlyph, Mode=OneWay, FallbackValue=&#xE8B7;}"
+                                    FontSize="22"
+                                    Foreground="{x:Bind ViewModel.SelectedProject.CategoryAccentHex, Mode=OneWay, Converter={StaticResource HexToBrush}, FallbackValue=#2F81F7}"
+                                    VerticalAlignment="Top"
+                                    Margin="0,2,0,0" />
+
+                                <StackPanel Grid.Column="1" Spacing="2">
+                                    <TextBlock
+                                        Text="{x:Bind ViewModel.SelectedProject.Name, Mode=OneWay, FallbackValue=''}"
+                                        FontSize="17"
+                                        FontWeight="SemiBold"
+                                        TextWrapping="Wrap" />
+                                    <TextBlock
+                                        Text="{x:Bind ViewModel.SelectedProject.CategoryDisplayName, Mode=OneWay, FallbackValue=''}"
+                                        FontSize="12"
+                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                </StackPanel>
+
+                                <Button
+                                    Grid.Column="2"
+                                    Click="OnEditProjectClick"
+                                    ToolTipService.ToolTip="Редактировать проект (имя, тип, заметки)">
+                                    <FontIcon Glyph="&#xE70F;" FontSize="14" />
+                                </Button>
+
+                                <Button
+                                    Grid.Column="3"
+                                    Command="{x:Bind ViewModel.TogglePinSelectedCommand}"
+                                    ToolTipService.ToolTip="Закрепить / Открепить">
+                                    <FontIcon Glyph="&#xE718;" FontSize="14" />
+                                </Button>
+
+                                <Button
+                                    Grid.Column="4"
+                                    Click="OnDeleteProjectClick"
+                                    ToolTipService.ToolTip="Удалить проект">
+                                    <FontIcon Glyph="&#xE74D;" FontSize="14" Foreground="#F85149" />
+                                </Button>
+                            </Grid>
+
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <Border CornerRadius="4" Padding="8,3" Background="{ThemeResource SubtleFillColorSecondaryBrush}">
+                                    <TextBlock
+                                        Text="{x:Bind ViewModel.SelectedProject.StatsSummary, Mode=OneWay, FallbackValue='—'}"
+                                        FontSize="11.5"
+                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                </Border>
+                                <Border
+                                    CornerRadius="4"
+                                    Padding="8,3"
+                                    Background="{ThemeResource SubtleFillColorSecondaryBrush}"
+                                    Visibility="{x:Bind ViewModel.SelectedProject.HasGitBranch, Mode=OneWay, Converter={StaticResource BoolToVisibility}, FallbackValue=Collapsed}">
+                                    <StackPanel Orientation="Horizontal" Spacing="5">
+                                        <FontIcon Glyph="&#xE8AD;" FontSize="11" Foreground="#3FB950" />
+                                        <TextBlock
+                                            Text="{x:Bind ViewModel.SelectedProject.GitBranch, Mode=OneWay, FallbackValue=''}"
+                                            FontSize="11.5" />
+                                    </StackPanel>
+                                </Border>
+                            </StackPanel>
+
+                            <InfoBar
+                                IsOpen="{x:Bind ViewModel.SelectedProject.IsMissingDirectory, Mode=OneWay, FallbackValue=False}"
+                                IsClosable="False"
+                                Severity="Warning"
+                                Title="Папка проекта не найдена на диске"
+                                Message="Можно восстановить структуру папок заново.">
+                                <InfoBar.ActionButton>
+                                    <Button Content="Создать папки" Click="OnRecreateDirectoryClick" />
+                                </InfoBar.ActionButton>
+                            </InfoBar>
+
+                            <Grid ColumnSpacing="6">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+
+                                <Button Grid.Column="0" HorizontalAlignment="Stretch" Padding="6,6" Command="{x:Bind ViewModel.OpenSelectedInExplorerCommand}">
+                                    <StackPanel Orientation="Horizontal" Spacing="5">
+                                        <FontIcon Glyph="&#xE838;" FontSize="13" />
+                                        <TextBlock Text="Проводник" FontSize="12" />
+                                    </StackPanel>
+                                </Button>
+                                <Button Grid.Column="1" HorizontalAlignment="Stretch" Padding="6,6" Command="{x:Bind ViewModel.OpenSelectedInVsCodeCommand}">
+                                    <StackPanel Orientation="Horizontal" Spacing="5">
+                                        <FontIcon Glyph="&#xE943;" FontSize="13" />
+                                        <TextBlock Text="VS Code" FontSize="12" />
+                                    </StackPanel>
+                                </Button>
+                                <Button Grid.Column="2" HorizontalAlignment="Stretch" Padding="6,6" Command="{x:Bind ViewModel.OpenSelectedInTerminalCommand}">
+                                    <StackPanel Orientation="Horizontal" Spacing="5">
+                                        <FontIcon Glyph="&#xE756;" FontSize="13" />
+                                        <TextBlock Text="Терминал" FontSize="12" />
+                                    </StackPanel>
+                                </Button>
+                            </Grid>
+
+                            <Border
+                                x:Name="ProjectFilesDropZone"
+                                CornerRadius="8"
+                                Padding="12,10"
+                                BorderThickness="1.5"
+                                BorderBrush="{ThemeResource AccentTextFillColorPrimaryBrush}"
+                                Background="{ThemeResource SubtleFillColorSecondaryBrush}"
+                                AllowDrop="True"
+                                DragOver="OnProjectFilesDragOver"
+                                DragLeave="OnProjectFilesDragLeave"
+                                Drop="OnProjectFilesDrop">
+                                <Grid ColumnSpacing="8">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0" Spacing="2">
+                                        <TextBlock Text="Закинуть файлы в проект" FontWeight="SemiBold" FontSize="12.5" />
+                                        <TextBlock
+                                            Text="Перетащи файлы/папки сюда — попадут в текущую открытую папку проекта"
+                                            FontSize="11.5"
+                                            TextWrapping="Wrap"
+                                            Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                    </StackPanel>
+                                    <Button
+                                        Grid.Column="1"
+                                        Content="Выбрать..."
+                                        VerticalAlignment="Center"
+                                        Click="OnPickFilesForProjectClick" />
+                                </Grid>
+                            </Border>
+
+                            <Border
+                                CornerRadius="8"
+                                Padding="10"
+                                BorderThickness="1"
+                                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                                Background="{ThemeResource LayerFillColorDefaultBrush}">
+                                <StackPanel Spacing="8">
+                                    <Grid ColumnSpacing="6">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+
+                                        <Button
+                                            Grid.Column="0"
+                                            Padding="6,4"
+                                            IsEnabled="{x:Bind ViewModel.CanNavigateUp, Mode=OneWay}"
+                                            Command="{x:Bind ViewModel.NavigateUpDirectoryCommand}"
+                                            ToolTipService.ToolTip="На уровень вверх">
+                                            <FontIcon Glyph="&#xE74A;" FontSize="12" />
+                                        </Button>
+
+                                        <TextBlock
+                                            Grid.Column="1"
+                                            Text="{x:Bind ViewModel.CurrentBrowsePath, Mode=OneWay}"
+                                            FontSize="11.5"
+                                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                            TextTrimming="CharacterEllipsis"
+                                            VerticalAlignment="Center" />
+
+                                        <Button
+                                            Grid.Column="2"
+                                            Padding="8,4"
+                                            Click="OnCreateSubfolderClick"
+                                            ToolTipService.ToolTip="Создать подпапку">
+                                            <StackPanel Orientation="Horizontal" Spacing="4">
+                                                <FontIcon Glyph="&#xE8F4;" FontSize="12" />
+                                                <TextBlock Text="+ Папка" FontSize="11.5" />
+                                            </StackPanel>
+                                        </Button>
+                                    </Grid>
+
+                                    <ListView
+                                        MaxHeight="190"
+                                        ItemsSource="{x:Bind ViewModel.CurrentDirectoryEntries, Mode=OneWay}"
+                                        SelectionMode="None"
+                                        IsItemClickEnabled="True"
+                                        ItemClick="OnDirectoryEntryClick">
+                                        <ListView.ItemTemplate>
+                                            <DataTemplate x:DataType="models:FileEntryInfo">
+                                                <Grid ColumnSpacing="8" Padding="0,2">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="Auto" />
+                                                        <ColumnDefinition Width="*" />
+                                                        <ColumnDefinition Width="Auto" />
+                                                    </Grid.ColumnDefinitions>
+                                                    <FontIcon
+                                                        Grid.Column="0"
+                                                        Glyph="{x:Bind IsDirectory, Converter={StaticResource EntryGlyph}}"
+                                                        FontSize="13"
+                                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                                    <TextBlock
+                                                        Grid.Column="1"
+                                                        Text="{x:Bind Name}"
+                                                        FontSize="12.5"
+                                                        TextTrimming="CharacterEllipsis" />
+                                                    <TextBlock
+                                                        Grid.Column="2"
+                                                        Text="{x:Bind Converter={StaticResource FileSize}}"
+                                                        FontSize="11"
+                                                        Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
+                                                </Grid>
+                                            </DataTemplate>
+                                        </ListView.ItemTemplate>
+                                    </ListView>
+                                </StackPanel>
+                            </Border>
+
+                            <Border
+                                CornerRadius="8"
+                                Padding="10"
+                                BorderThickness="1"
+                                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                                Background="{ThemeResource LayerFillColorDefaultBrush}">
+                                <StackPanel Spacing="8">
+                                    <TextBlock Text="План / Задачи" FontWeight="SemiBold" FontSize="13" />
+
+                                    <Grid ColumnSpacing="6">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBox
+                                            Grid.Column="0"
+                                            PlaceholderText="Добавить задачу..."
+                                            Text="{x:Bind ViewModel.NewTaskTitle, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                            KeyDown="OnNewTaskKeyDown" />
+                                        <Button
+                                            Grid.Column="1"
+                                            Content="+"
+                                            Command="{x:Bind ViewModel.AddTaskToSelectedCommand}" />
+                                    </Grid>
+
+                                    <ItemsRepeater ItemsSource="{x:Bind ViewModel.SelectedProjectTasks, Mode=OneWay}">
+                                        <ItemsRepeater.ItemTemplate>
+                                            <DataTemplate x:DataType="vm:ProjectTaskViewModel">
+                                                <Grid ColumnSpacing="6" Margin="0,2">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="*" />
+                                                        <ColumnDefinition Width="Auto" />
+                                                    </Grid.ColumnDefinitions>
+                                                    <CheckBox
+                                                        Grid.Column="0"
+                                                        Content="{x:Bind Title, Mode=OneWay}"
+                                                        IsChecked="{x:Bind IsDone, Mode=TwoWay}"
+                                                        Click="OnTaskCheckClick" />
+                                                    <Button
+                                                        Grid.Column="1"
+                                                        Padding="6,2"
+                                                        Tag="{x:Bind}"
+                                                        Click="OnRemoveTaskClick"
+                                                        Background="Transparent"
+                                                        BorderThickness="0">
+                                                        <FontIcon Glyph="&#xE711;" FontSize="11" />
+                                                    </Button>
+                                                </Grid>
+                                            </DataTemplate>
+                                        </ItemsRepeater.ItemTemplate>
+                                    </ItemsRepeater>
+                                </StackPanel>
+                            </Border>
+
+                            <Border
+                                CornerRadius="8"
+                                Padding="10"
+                                BorderThickness="1"
+                                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                                Background="{ThemeResource LayerFillColorDefaultBrush}">
+                                <StackPanel Spacing="10">
+                                    <Grid ColumnSpacing="8">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <ComboBox
+                                            x:Name="EditStatusCombo"
+                                            Grid.Column="0"
+                                            HorizontalAlignment="Stretch"
+                                            Header="Статус"
+                                            SelectionChanged="OnEditStatusChanged">
+                                            <ComboBoxItem Content="Запланирован" Tag="Planned" />
+                                            <ComboBoxItem Content="В работе" Tag="InProgress" />
+                                            <ComboBoxItem Content="На паузе" Tag="OnHold" />
+                                            <ComboBoxItem Content="Готов" Tag="Completed" />
+                                            <ComboBoxItem Content="Архив" Tag="Archived" />
+                                        </ComboBox>
+
+                                        <ComboBox
+                                            x:Name="EditPriorityCombo"
+                                            Grid.Column="1"
+                                            HorizontalAlignment="Stretch"
+                                            Header="Приоритет"
+                                            SelectionChanged="OnEditPriorityChanged">
+                                            <ComboBoxItem Content="Низкий" Tag="Low" />
+                                            <ComboBoxItem Content="Средний" Tag="Medium" />
+                                            <ComboBoxItem Content="Высокий" Tag="High" />
+                                            <ComboBoxItem Content="Срочно" Tag="Critical" />
+                                        </ComboBox>
+                                    </Grid>
+
+                                    <TextBox
+                                        Header="Теги (через запятую)"
+                                        Text="{x:Bind ViewModel.EditableTagsText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+
+                                    <TextBox
+                                        Header="Описание"
+                                        AcceptsReturn="True"
+                                        TextWrapping="Wrap"
+                                        MinHeight="54"
+                                        Text="{x:Bind ViewModel.EditableDescription, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+
+                                    <TextBox
+                                        Header="Заметки разработчика"
+                                        PlaceholderText="Идеи, ссылки, команды запуска, архитектура..."
+                                        AcceptsReturn="True"
+                                        TextWrapping="Wrap"
+                                        MinHeight="90"
+                                        Text="{x:Bind ViewModel.EditableNotes, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+
+                                    <Button
+                                        HorizontalAlignment="Stretch"
+                                        Style="{StaticResource AccentButtonStyle}"
+                                        Content="Сохранить изменения"
+                                        Command="{x:Bind ViewModel.SaveSelectedProjectMetadataCommand}" />
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </ScrollViewer>
+                </Grid>
+            </Border>
+        </Grid>
+
+        <!-- Bottom Status Bar -->
+        <Border
+            Grid.Row="3"
+            Padding="16,0"
+            Background="{ThemeResource SubtleFillColorSecondaryBrush}">
+            <TextBlock
+                Text="{x:Bind ViewModel.StatusMessage, Mode=OneWay}"
+                FontSize="11.5"
+                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                VerticalAlignment="Center"
+                TextTrimming="CharacterEllipsis" />
+        </Border>
+    </Grid>
+</Page>

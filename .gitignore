@@ -1,0 +1,11 @@
+.vs/
+.vscode/
+bin/
+obj/
+App/
+Installer/
+src/OrganizerWork.Setup/Resources/payload.zip
+.dotnet_tmp/
+*.user
+*.suo
+TestResults/

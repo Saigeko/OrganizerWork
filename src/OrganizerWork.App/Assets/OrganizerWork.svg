@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256" fill="none">
+  <defs>
+    <linearGradient id="backGrad" x1="26" y1="40" x2="230" y2="216" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1E3A5F"/>
+      <stop offset="100%" stop-color="#0B1324"/>
+    </linearGradient>
+    <linearGradient id="backStroke" x1="26" y1="40" x2="234" y2="216" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38BDF8"/>
+      <stop offset="100%" stop-color="#818CF8"/>
+    </linearGradient>
+    <linearGradient id="frontGlass" x1="24" y1="110" x2="226" y2="214" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.58"/>
+      <stop offset="55%" stop-color="#1B3B66" stop-opacity="0.78"/>
+      <stop offset="100%" stop-color="#0F172A" stop-opacity="0.90"/>
+    </linearGradient>
+    <linearGradient id="frontEdge" x1="24" y1="110" x2="226" y2="214" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.82"/>
+      <stop offset="55%" stop-color="#38BDF8" stop-opacity="0.70"/>
+      <stop offset="100%" stop-color="#818CF8" stop-opacity="0.60"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Open sideways folder back + curved right wing (transparent outer background) -->
+  <path d="M26 56C26 47 33 40 42 40H94C102 40 107 45 109 52L112 64H174C204 64 216 86 221 124L232 198C234 208 227 214 217 214H44C34 214 26 206 26 196V56Z"
+        fill="url(#backGrad)" stroke="url(#backStroke)" stroke-width="5"/>
+
+  <!-- Two rounded task rectangles peeking side-by-side from inside the folder -->
+  <rect x="42" y="82" width="66" height="74" rx="20" fill="#38BDF8"/>
+  <rect x="116" y="82" width="66" height="74" rx="20" fill="#E2E8F0"/>
+
+  <!-- Front open Liquid Glass flap -->
+  <path d="M24 128C24 118 32 110 42 110H176C188 110 197 117 201 128L228 202C231 209 225 215 217 215H42C32 215 24 207 24 197V128Z"
+        fill="url(#frontGlass)" stroke="url(#frontEdge)" stroke-width="4.5"/>
+</svg>
